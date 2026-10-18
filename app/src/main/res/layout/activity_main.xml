@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_coordinator"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:id="@+id/main_top_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/main_toolbar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dpad_toolbar_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dpad_toolbar_padding"
+            android:paddingEnd="@dimen/dpad_toolbar_padding">
+
+            <TextView
+                android:id="@+id/main_title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:focusable="false"
+                android:maxLines="1"
+                android:paddingStart="@dimen/small_margin"
+                android:text="@string/app_launcher_name"
+                android:textSize="@dimen/dpad_title_text_size"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/main_letters"
+                style="@style/DpadToolbarButton"
+                android:contentDescription="@string/dpad_jump_to_letter"
+                android:nextFocusLeft="@+id/main_more"
+                android:nextFocusRight="@+id/main_search"
+                android:src="@drawable/ic_dpad_letters_vector" />
+
+            <ImageButton
+                android:id="@+id/main_search"
+                style="@style/DpadToolbarButton"
+                android:contentDescription="@string/search"
+                android:nextFocusLeft="@+id/main_letters"
+                android:nextFocusRight="@+id/main_more"
+                android:src="@drawable/ic_search_vector" />
+
+            <ImageButton
+                android:id="@+id/main_more"
+                style="@style/DpadToolbarButton"
+                android:contentDescription="@string/more_info"
+                android:nextFocusLeft="@+id/main_search"
+                android:nextFocusRight="@+id/main_letters"
+                android:src="@drawable/ic_three_dots_vector" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/main_search_bar"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/dpad_toolbar_height"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="@dimen/dpad_toolbar_padding"
+            android:paddingEnd="@dimen/dpad_toolbar_padding"
+            android:visibility="gone">
+
+            <ImageButton
+                android:id="@+id/main_search_close"
+                style="@style/DpadToolbarButton"
+                android:contentDescription="@string/back"
+                android:nextFocusRight="@+id/main_search_input"
+                android:src="@drawable/ic_arrow_left_vector" />
+
+            <EditText
+                android:id="@+id/main_search_input"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="@null"
+                android:hint="@string/search"
+                android:imeOptions="flagNoExtractUi|actionSearch"
+                android:inputType="text|textNoSuggestions"
+                android:maxLines="1"
+                android:nextFocusLeft="@+id/main_search_close"
+                android:paddingStart="@dimen/small_margin"
+                android:paddingEnd="@dimen/small_margin"
+                android:singleLine="true"
+                android:textSize="@dimen/dpad_search_text_size" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <RelativeLayout
+        android:id="@+id/main_holder"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/conversations_progress_bar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentTop="true"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:hideAnimationBehavior="outward"
+            app:showAnimationBehavior="inward"
+            app:showDelay="250"
+            tools:visibility="visible" />
+
+        <!-- the "+ New conversation" row stays first in the list, an empty list still has it -->
+        <org.fossify.commons.views.MyTextView
+            android:id="@+id/no_conversations_placeholder"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:layout_marginBottom="@dimen/bigger_margin"
+            android:alpha="0.8"
+            android:gravity="center"
+            android:paddingLeft="@dimen/activity_margin"
+            android:paddingRight="@dimen/activity_margin"
+            android:text="@string/no_conversations_found"
+            android:textSize="@dimen/bigger_text_size"
+            android:textStyle="italic"
+            android:visibility="gone" />
+
+        <com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
+            android:id="@+id/conversations_fastscroller"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent">
+
+            <org.fossify.commons.views.MyRecyclerView
+                android:id="@+id/conversations_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:descendantFocusability="afterDescendants"
+                android:overScrollMode="ifContentScrolls"
+                android:scrollbars="none"
+                app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
+        </com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller>
+
+        <RelativeLayout
+            android:id="@+id/search_holder"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:visibility="gone">
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/search_placeholder"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="@dimen/activity_margin"
+                android:alpha="0.8"
+                android:gravity="center"
+                android:paddingStart="@dimen/activity_margin"
+                android:paddingEnd="@dimen/activity_margin"
+                android:text="@string/no_items_found"
+                android:textSize="@dimen/bigger_text_size"
+                android:textStyle="italic" />
+
+            <org.fossify.commons.views.MyTextView
+                android:id="@+id/search_placeholder_2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/search_placeholder"
+                android:layout_centerHorizontal="true"
+                android:alpha="0.8"
+                android:gravity="center"
+                android:paddingStart="@dimen/activity_margin"
+                android:paddingTop="@dimen/medium_margin"
+                android:paddingEnd="@dimen/activity_margin"
+                android:paddingBottom="@dimen/medium_margin"
+                android:text="@string/type_2_characters"
+                android:textSize="@dimen/bigger_text_size"
+                android:textStyle="italic" />
+
+            <org.fossify.commons.views.MyRecyclerView
+                android:id="@+id/search_results_list"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:descendantFocusability="afterDescendants"
+                android:scrollbars="none"
+                app:layoutManager="org.fossify.commons.views.MyLinearLayoutManager" />
+
+        </RelativeLayout>
+    </RelativeLayout>
+</LinearLayout>

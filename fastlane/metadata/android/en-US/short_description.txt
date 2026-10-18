@@ -1,0 +1,1 @@
+SMS app for keypad phones: read, write and manage messages with the keys alone

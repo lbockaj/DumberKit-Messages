@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- "+ New conversation" row, the first one of the conversation list -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/dpad_add_row"
+    style="@style/DpadDetailRow"
+    android:minHeight="@dimen/dpad_add_row_height"
+    android:paddingStart="@dimen/activity_margin"
+    android:paddingEnd="@dimen/activity_margin">
+
+    <ImageView
+        android:id="@+id/dpad_add_row_icon"
+        style="@style/DpadDetailRowIcon"
+        android:layout_marginEnd="@dimen/activity_margin"
+        android:importantForAccessibility="no"
+        android:src="@drawable/ic_plus_vector" />
+
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/dpad_add_row_label"
+        style="@style/DpadDetailRowText" />
+</LinearLayout>

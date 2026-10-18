@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- settings -->
+    <string name="dpad_pick_color">Color</string>
+    <string name="dpad_pick_shade">Shade</string>
+    <string name="dpad_touch_input">Allow touch input</string>
+    <string name="dpad_jump_to_letter">Jump to letter</string>
+    <!-- about -->
+    <string name="dpad_about_app_name" translatable="false">DumberKit: Messages</string>
+    <string name="dpad_about_version">Version %s</string>
+    <string name="dpad_about_shortcuts">Keypad shortcuts</string>
+    <string name="dpad_about_license_title">License</string>
+    <string name="dpad_about_license">Free and open source software under the GNU General Public License v3.0. No ads, no tracking.</string>
+    <string name="dpad_about_description">A messaging app for keypad phones like the Qin F21, Dumber Mini or Doov R77 Pro. Conversations, messages and their actions work with the D-pad and the keypad, no touchscreen needed.</string>
+    <string name="dpad_key_ok" translatable="false">OK</string>
+    <string name="dpad_key_up_down" translatable="false">↑ / ↓</string>
+    <string name="dpad_key_left_right" translatable="false">← / →</string>
+    <string name="dpad_key_digits" translatable="false">0–9</string>
+    <string name="dpad_key_star" translatable="false">*</string>
+    <string name="dpad_key_menu" translatable="false">Menu</string>
+    <string name="dpad_key_back">Back</string>
+    <string name="dpad_key_ok_hold">Hold OK</string>
+    <string name="dpad_key_call">Call (green)</string>
+    <string name="dpad_about_main">Conversations</string>
+    <string name="dpad_key_main_up_down">Move in the list; above the first conversation: \"+ New conversation\", then the top bar (jump to letter, search, menu)</string>
+    <string name="dpad_key_main_ok">Open the conversation</string>
+    <string name="dpad_key_main_ok_hold">Actions: pin, call, archive, delete, mark as read, block…</string>
+    <string name="dpad_key_main_digits">New message, the number starts with the digit</string>
+    <string name="dpad_key_main_call">Call the selected conversation</string>
+    <string name="dpad_key_main_star">Jump to a letter</string>
+    <string name="dpad_key_main_menu">Archived conversations, recycle bin (when it\'s on), settings, about</string>
+    <string name="dpad_key_main_back">Jump to the first conversation; Back again leaves the app</string>
+    <string name="dpad_about_thread">Conversation</string>
+    <string name="dpad_key_thread_up_down">Move through the messages, long ones scroll; under the newest one: the text field</string>
+    <string name="dpad_key_thread_left_right">From the end of the text: Send, then the menu</string>
+    <string name="dpad_key_thread_call">Call</string>
+    <string name="dpad_key_thread_menu">Call, archive, add a person, details…</string>
+    <string name="dpad_key_thread_back">Back to the conversations</string>
+    <string name="dpad_key_thread_ok">In the text field: a new line · on Send: send · on ⋮: the menu</string>
+</resources>
