@@ -30,7 +30,7 @@ import android.view.Gravity
 import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.appcompat.widget.ActionMenuView
-import org.fossify.messages.helpers.applyDpadFocusHighlight
+import org.fossify.messages.helpers.applyDpadButtonFocusHighlight
 import org.fossify.messages.helpers.dpadPopupMenu
 import org.fossify.messages.helpers.focusedAdapterPosition
 import android.view.MenuItem
@@ -259,7 +259,7 @@ class ThreadActivity : SimpleActivity() {
         binding.threadToolbar.isFocusable = false
         binding.threadToolbar.descendantFocusability = ViewGroup.FOCUS_BLOCK_DESCENDANTS
         binding.messageHolder.threadDpadMenu.apply {
-            applyDpadFocusHighlight()
+            applyDpadButtonFocusHighlight()
             setOnClickListener { showToolbarMenu() }
         }
 
@@ -2069,7 +2069,7 @@ class ThreadActivity : SimpleActivity() {
                 background = icon
                 defaultFocusHighlightEnabled = false
                 if (getTag(R.id.dpad_focus_prepared) == null) {
-                    applyDpadFocusHighlight()
+                    applyDpadButtonFocusHighlight()
                 }
             }
         }

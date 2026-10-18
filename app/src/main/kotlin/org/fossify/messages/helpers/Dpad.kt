@@ -53,6 +53,18 @@ fun View.applyDpadFocusHighlight() {
 }
 
 /**
+ * For buttons: the frame only while their window has the focus, so it's gone while a popup menu or a dialog is open
+ * over them (a row keeps its frame then, it shows what the popup's actions are for).
+ */
+fun View.applyDpadButtonFocusHighlight() {
+    foreground = StateListDrawable().apply {
+        addState(intArrayOf(android.R.attr.state_focused, android.R.attr.state_window_focused), context.dpadHighlight())
+        addState(intArrayOf(), ColorDrawable(0))
+    }
+    setTag(R.id.dpad_focus_prepared, true)
+}
+
+/**
  * Round frame for round items (week days, color circles) when focused: an outer ring in the text color and an inner
  * one in the background color, so it stands out on filled and empty circles alike.
  */

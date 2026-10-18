@@ -32,7 +32,7 @@ import org.fossify.messages.dialogs.DPAD_OTHER_LETTER
 import org.fossify.messages.dialogs.DpadLetterDialog
 import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.helpers.DPAD_START_NUMBER
-import org.fossify.messages.helpers.applyDpadFocusHighlight
+import org.fossify.messages.helpers.applyDpadButtonFocusHighlight
 import org.fossify.messages.helpers.dpadPopupMenu
 import org.fossify.messages.helpers.focusItem
 import org.fossify.messages.helpers.focusedAdapterPosition
@@ -626,7 +626,7 @@ class MainActivity : SimpleActivity() {
     // ---- top bar ----
 
     private fun setupToolbar() {
-        (toolbarButtons + binding.mainSearchClose).forEach { it.applyDpadFocusHighlight() }
+        (toolbarButtons + binding.mainSearchClose).forEach { it.applyDpadButtonFocusHighlight() }
         binding.mainLetters.setOnClickListener { showLetterDialog() }
         binding.mainSearch.setOnClickListener { openSearch() }
         binding.mainMore.setOnClickListener { showMoreMenu() }
