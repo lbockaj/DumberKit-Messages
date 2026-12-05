@@ -733,60 +733,6 @@ fun Context.getPhoneNumberFromAddressId(canonicalAddressId: Int): String {
     return ""
 }
 
-fun Context.getSuggestedContacts(
-    privateContacts: ArrayList<SimpleContact>,
-): ArrayList<SimpleContact> {
-    val contacts = ArrayList<SimpleContact>()
-    val uri = Sms.CONTENT_URI
-    val projection = arrayOf(
-        Sms.ADDRESS
-    )
-
-    val sortOrder = "${Sms.DATE} DESC LIMIT 50"
-    val blockedNumbers = getBlockedNumbers()
-
-    queryCursor(uri, projection, null, null, sortOrder, showErrors = true) { cursor ->
-        val senderNumber = cursor.getStringValue(Sms.ADDRESS) ?: return@queryCursor
-        val namePhoto = getNameAndPhotoFromPhoneNumber(senderNumber)
-        var senderName = namePhoto.name
-        var photoUri = namePhoto.photoUri ?: ""
-        if (isNumberBlocked(senderNumber, blockedNumbers)) {
-            return@queryCursor
-        } else if (namePhoto.name == senderNumber) {
-            if (privateContacts.isNotEmpty()) {
-                val privateContact = privateContacts.firstOrNull {
-                    it.phoneNumbers.first().normalizedNumber == senderNumber
-                }
-                if (privateContact != null) {
-                    senderName = privateContact.name
-                    photoUri = privateContact.photoUri
-                } else {
-                    return@queryCursor
-                }
-            } else {
-                return@queryCursor
-            }
-        }
-
-        val phoneNumber = PhoneNumber(senderNumber, 0, "", senderNumber)
-        val contact = SimpleContact(
-            rawId = 0,
-            contactId = 0,
-            name = senderName,
-            photoUri = photoUri,
-            phoneNumbers = arrayListOf(phoneNumber),
-            birthdays = ArrayList(),
-            anniversaries = ArrayList()
-        )
-        if (!contacts.map { it.phoneNumbers.first().normalizedNumber.trimToComparableNumber() }
-                .contains(senderNumber.trimToComparableNumber())) {
-            contacts.add(contact)
-        }
-    }
-
-    return contacts
-}
-
 fun Context.getNameAndPhotoFromPhoneNumber(number: String): NamePhoto {
     MessagingCache.namePhoto.get(number)?.let { return it }
     if (!hasPermission(PERMISSION_READ_CONTACTS)) {

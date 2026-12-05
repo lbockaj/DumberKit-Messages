@@ -19,6 +19,7 @@ import org.fossify.messages.databinding.ActivityArchivedConversationsBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.removeAllArchivedConversations
+import org.fossify.messages.helpers.dayHeaders
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
 import org.fossify.messages.models.Conversation
@@ -120,6 +121,7 @@ class ArchivedConversationsActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
+            binding.conversationsList.addItemDecoration(dayHeaders { (binding.conversationsList.adapter as? ArchivedConversationsAdapter)?.currentList?.getOrNull(it) })
             if (areSystemAnimationsEnabled) {
                 binding.conversationsList.scheduleLayoutAnimation()
             }

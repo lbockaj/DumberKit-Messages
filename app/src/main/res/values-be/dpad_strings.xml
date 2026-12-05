@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Колер</string>
+    <string name="dpad_pick_shade">Адценне</string>
+    <string name="dpad_jump_to_letter">Перайсці да літары</string>
+    <string name="dpad_touch_input">Дазволіць сэнсарнае кіраванне</string>
+    <string name="dpad_pinned">Замацаваныя</string>
+    <string name="dpad_new_message_hint">Увядзіце нумар або імя (T9)</string>
+</resources>

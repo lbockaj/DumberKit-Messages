@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Färg</string>
+    <string name="dpad_pick_shade">Nyans</string>
+    <string name="dpad_jump_to_letter">Gå till bokstav</string>
+    <string name="dpad_touch_input">Tillåt pekinmatning</string>
+    <string name="dpad_pinned">Fästa</string>
+    <string name="dpad_new_message_hint">Skriv ett nummer eller ett namn (T9)</string>
+</resources>

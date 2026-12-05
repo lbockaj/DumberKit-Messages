@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Warna</string>
+    <string name="dpad_pick_shade">Corak</string>
+    <string name="dpad_jump_to_letter">Lompat ke huruf</string>
+    <string name="dpad_touch_input">Izinkan input sentuh</string>
+    <string name="dpad_pinned">Disematkan</string>
+    <string name="dpad_new_message_hint">Ketik nomor atau nama (T9)</string>
+</resources>

@@ -2,6 +2,7 @@ package org.fossify.messages.adapters
 
 import android.annotation.SuppressLint
 import android.graphics.Typeface
+import android.text.format.DateFormat
 import android.os.Parcelable
 import android.util.TypedValue
 import android.view.View
@@ -9,7 +10,6 @@ import android.view.ViewGroup
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.bumptech.glide.Glide
 import com.qtalk.recyclerviewfastscroller.RecyclerViewFastScroller
 import org.fossify.commons.adapters.MyRecyclerViewListAdapter
 import org.fossify.commons.extensions.applyColorFilter
@@ -18,7 +18,6 @@ import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.helpers.FontHelper
-import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
@@ -29,6 +28,7 @@ import org.fossify.messages.extensions.getAllDrafts
 import org.fossify.messages.helpers.applyDpadFocusHighlight
 import org.fossify.messages.helpers.dpadPopupMenu
 import org.fossify.messages.models.Conversation
+import java.util.Date
 
 @Suppress("LeakingThis")
 abstract class BaseConversationsAdapter(
@@ -154,14 +154,6 @@ abstract class BaseConversationsAdapter(
 
     override fun getItemId(position: Int) = getItem(position).threadId
 
-    override fun onViewRecycled(holder: ViewHolder) {
-        super.onViewRecycled(holder)
-        if (!activity.isDestroyed && !activity.isFinishing) {
-            val itemView = ItemConversationBinding.bind(holder.itemView)
-            Glide.with(activity).clear(itemView.conversationImage)
-        }
-    }
-
     private fun fetchDrafts(drafts: HashMap<Long, String>) {
         drafts.clear()
         for ((threadId, draft) in activity.getAllDrafts()) {
@@ -180,31 +172,35 @@ abstract class BaseConversationsAdapter(
             draftIndicator.beVisibleIf(!smsDraft.isNullOrEmpty())
             draftIndicator.setTextColor(properPrimaryColor)
 
-            pinIndicator.beVisibleIf(
-                activity.config.pinnedConversations.contains(conversation.threadId.toString())
-            )
+            val isPinned = activity.config.pinnedConversations.contains(conversation.threadId.toString())
+            pinIndicator.beVisibleIf(isPinned)
             pinIndicator.applyColorFilter(textColor)
 
             conversationFrame.isSelected = selectedKeys.contains(conversation.hashCode())
 
             conversationAddress.apply {
                 text = conversation.title
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.2f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             }
 
             conversationBodyShort.apply {
                 text = smsDraft ?: conversation.snippet
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.9f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
             }
 
             conversationDate.apply {
-                text = (conversation.date * 1000L).formatDateOrTime(
-                    context = context,
-                    hideTimeOnOtherDays = true,
-                    showCurrentYear = false
-                )
+                // the day is in the header above (dayHeaders), only pinned ones are under "Pinned" instead
+                text = if (isPinned) {
+                    (conversation.date * 1000L).formatDateOrTime(
+                        context = context,
+                        hideTimeOnOtherDays = true,
+                        showCurrentYear = false
+                    )
+                } else {
+                    DateFormat.getTimeFormat(context).format(Date(conversation.date * 1000L))
+                }
 
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.8f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.7f)
             }
 
             val isUnread = !conversation.read
@@ -212,7 +208,7 @@ abstract class BaseConversationsAdapter(
                 conversationBodyShort.alpha = 1f
                 if (conversation.isScheduled) Typeface.BOLD_ITALIC else Typeface.BOLD
             } else {
-                conversationBodyShort.alpha = 0.7f
+                conversationBodyShort.alpha = 0.6f
                 if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
             }
             val customTypeface = FontHelper.getTypeface(activity)
@@ -225,19 +221,6 @@ abstract class BaseConversationsAdapter(
             }
 
             setupBadgeCount(unreadCountBadge, isUnread, conversation.unreadCount)
-            // at group conversations we use an icon as the placeholder, not any letter
-            val placeholder = if (conversation.isGroupConversation) {
-                SimpleContactsHelper(activity).getColoredGroupIcon(conversation.title)
-            } else {
-                null
-            }
-
-            SimpleContactsHelper(activity).loadContactImage(
-                path = conversation.photoUri,
-                imageView = conversationImage,
-                placeholderName = conversation.title,
-                placeholderImage = placeholder
-            )
         }
     }
 

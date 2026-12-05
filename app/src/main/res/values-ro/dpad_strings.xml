@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Culoare</string>
+    <string name="dpad_pick_shade">Nuanță</string>
+    <string name="dpad_jump_to_letter">Salt la literă</string>
+    <string name="dpad_touch_input">Permite introducerea prin atingere</string>
+    <string name="dpad_pinned">Fixate</string>
+    <string name="dpad_new_message_hint">Introduceți un număr sau un nume (T9)</string>
+</resources>

@@ -10,7 +10,6 @@ import org.fossify.commons.extensions.darkenColor
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.normalizeString
-import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.activities.SimpleActivity
 
@@ -40,7 +39,6 @@ class AutoCompleteTextViewAdapter(val activity: SimpleActivity, val contacts: Ar
             if (contact != null) {
                 itemContactName.text = contact.name
                 itemContactNumber.text = contact.phoneNumbers.first().normalizedNumber
-                SimpleContactsHelper(context).loadContactImage(contact.photoUri, itemContactImage, contact.name)
             }
         }
 

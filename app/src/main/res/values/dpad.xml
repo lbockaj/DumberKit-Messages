@@ -16,7 +16,17 @@
     <dimen name="dpad_colorpicker_size">150dp</dimen>
     <dimen name="dpad_colorpicker_size_with_padding">160dp</dimen>
     <dimen name="dpad_detail_row_height">44dp</dimen>
-    <dimen name="dpad_add_row_height">48dp</dimen>
+    <dimen name="dpad_add_row_height">40dp</dimen>
+    <dimen name="dpad_add_row_icon_size">20dp</dimen>
+    <dimen name="dpad_list_row_padding_horizontal">14dp</dimen>
+    <dimen name="dpad_list_row_padding_vertical">5dp</dimen>
+    <dimen name="dpad_unread_badge_size">18dp</dimen>
+    <dimen name="dpad_unread_badge_text_size">11sp</dimen>
+    <!-- the new message screen, same sizes as the dialer of DumberKit Phone -->
+    <dimen name="dpad_dial_number_height">76dp</dimen>
+    <dimen name="dpad_dial_number_text_size">36sp</dimen>
+    <dimen name="dpad_dial_name_text_size">16sp</dimen>
+    <dimen name="dpad_dial_icon_size">28dp</dimen>
     <dimen name="dpad_detail_icon_size">24dp</dimen>
     <dimen name="dpad_detail_text_size">16sp</dimen>
     <bool name="hide_google_relations">true</bool>

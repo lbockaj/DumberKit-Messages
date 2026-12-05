@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Kolorea</string>
+    <string name="dpad_pick_shade">Ñabardura</string>
+    <string name="dpad_jump_to_letter">Joan letrara</string>
+    <string name="dpad_touch_input">Baimendu ukipen bidezko sarrera</string>
+    <string name="dpad_pinned">Ainguratuak</string>
+    <string name="dpad_new_message_hint">Idatzi zenbaki bat edo izen bat (T9)</string>
+</resources>

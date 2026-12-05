@@ -37,4 +37,19 @@
     <string name="dpad_key_thread_menu">Call, archive, add a person, details…</string>
     <string name="dpad_key_thread_back">Back to the conversations</string>
     <string name="dpad_key_thread_ok">In the text field: a new line · on Send: send · on ⋮: the menu</string>
+
+    <!-- header above the pinned conversations in the list -->
+    <string name="dpad_pinned">Pinned</string>
+    <!-- new message screen, shown dimmed while nothing is typed -->
+    <string name="dpad_new_message_hint">Type a number or a name (T9)</string>
+    <string name="dpad_about_new_message">New message</string>
+    <string name="dpad_key_zero_hold">Hold 0</string>
+    <string name="dpad_key_new_digits">Type the number; the contacts whose number or name (T9) matches are listed below</string>
+    <string name="dpad_key_new_up_down">Move between the number and the contacts</string>
+    <string name="dpad_key_new_ok">On the number: write to it · on a contact: write to the contact</string>
+    <string name="dpad_key_new_zero_hold">+ for international numbers</string>
+    <string name="dpad_key_new_back">Delete a digit; hold: delete all; when empty: back</string>
+    <string name="dpad_key_thread_ok_hold">On a message: copy, share, delete, forward, select text, details</string>
+    <string name="dpad_key_new_call">Call the typed number or the selected contact</string>
+    <string name="dpad_key_new_menu">Call, add the typed number to the contacts</string>
 </resources>

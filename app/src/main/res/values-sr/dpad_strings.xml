@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Боја</string>
+    <string name="dpad_pick_shade">Нијанса</string>
+    <string name="dpad_jump_to_letter">Иди на слово</string>
+    <string name="dpad_touch_input">Дозволи унос додиром</string>
+    <string name="dpad_pinned">Закачено</string>
+    <string name="dpad_new_message_hint">Унесите број или име (T9)</string>
+</resources>

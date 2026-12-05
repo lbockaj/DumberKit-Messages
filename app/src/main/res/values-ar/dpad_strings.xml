@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">اللون</string>
+    <string name="dpad_pick_shade">الدرجة</string>
+    <string name="dpad_jump_to_letter">الانتقال إلى حرف</string>
+    <string name="dpad_touch_input">السماح بالإدخال باللمس</string>
+    <string name="dpad_pinned">مثبتة</string>
+    <string name="dpad_new_message_hint">اكتب رقمًا أو اسمًا (T9)</string>
+</resources>

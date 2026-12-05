@@ -24,6 +24,7 @@ import androidx.recyclerview.widget.RecyclerView
 import org.fossify.commons.extensions.normalizeString
 import org.fossify.commons.extensions.setSystemBarsAppearance
 import org.fossify.messages.adapters.DpadAddRowAdapter
+import org.fossify.messages.helpers.dayHeaders
 import org.fossify.messages.helpers.ConversationsPreload
 import org.fossify.commons.extensions.baseConfig
 import org.fossify.commons.extensions.isAutoTheme
@@ -378,6 +379,7 @@ class MainActivity : SimpleActivity() {
         )
         conversationsAdapter = adapter
         binding.conversationsList.adapter = ConcatAdapter(addRowAdapter, adapter)
+        binding.conversationsList.addItemDecoration(dayHeaders { adapter.currentList.getOrNull(it - 1) })
         return adapter
     }
 

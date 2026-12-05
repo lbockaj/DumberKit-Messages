@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">色</string>
+    <string name="dpad_pick_shade">濃淡</string>
+    <string name="dpad_jump_to_letter">文字へ移動</string>
+    <string name="dpad_touch_input">タッチ操作を許可</string>
+    <string name="dpad_pinned">固定済み</string>
+    <string name="dpad_new_message_hint">番号または名前を入力 (T9)</string>
+</resources>

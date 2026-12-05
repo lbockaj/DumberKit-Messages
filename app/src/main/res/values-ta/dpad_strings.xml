@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">நிறம்</string>
+    <string name="dpad_pick_shade">சாயல்</string>
+    <string name="dpad_jump_to_letter">எழுத்துக்குச் செல்</string>
+    <string name="dpad_touch_input">தொடு உள்ளீட்டை அனுமதி</string>
+    <string name="dpad_pinned">பின் செய்தவை</string>
+    <string name="dpad_new_message_hint">எண் அல்லது பெயரை உள்ளிடுக (T9)</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Farge</string>
+    <string name="dpad_pick_shade">Nyanse</string>
+    <string name="dpad_jump_to_letter">Gå til bokstav</string>
+    <string name="dpad_touch_input">Tillat berøring</string>
+    <string name="dpad_pinned">Festet</string>
+    <string name="dpad_new_message_hint">Skriv et nummer eller et navn (T9)</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">রং</string>
+    <string name="dpad_pick_shade">শেড</string>
+    <string name="dpad_jump_to_letter">অক্ষরে যান</string>
+    <string name="dpad_touch_input">স্পর্শ ইনপুট চালু করুন</string>
+    <string name="dpad_pinned">পিন করা</string>
+    <string name="dpad_new_message_hint">নম্বর বা নাম লিখুন (T9)</string>
+</resources>

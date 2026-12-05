@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Värv</string>
+    <string name="dpad_pick_shade">Toon</string>
+    <string name="dpad_jump_to_letter">Hüppa tähele</string>
+    <string name="dpad_touch_input">Luba puutesisend</string>
+    <string name="dpad_pinned">Kinnitatud</string>
+    <string name="dpad_new_message_hint">Sisesta number või nimi (T9)</string>
+</resources>

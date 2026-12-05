@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pinned">पिन की गई</string>
+    <string name="dpad_new_message_hint">नंबर या नाम लिखें (T9)</string>
+</resources>

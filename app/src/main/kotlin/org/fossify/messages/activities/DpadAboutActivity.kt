@@ -34,9 +34,19 @@ class DpadAboutActivity : SimpleActivity() {
             R.string.dpad_key_up_down to R.string.dpad_key_thread_up_down,
             R.string.dpad_key_left_right to R.string.dpad_key_thread_left_right,
             R.string.dpad_key_ok to R.string.dpad_key_thread_ok,
+            R.string.dpad_key_ok_hold to R.string.dpad_key_thread_ok_hold,
             R.string.dpad_key_call to R.string.dpad_key_thread_call,
             R.string.dpad_key_menu to R.string.dpad_key_thread_menu,
             R.string.dpad_key_back to R.string.dpad_key_thread_back
+        ),
+        R.string.dpad_about_new_message to listOf(
+            R.string.dpad_key_digits to R.string.dpad_key_new_digits,
+            R.string.dpad_key_up_down to R.string.dpad_key_new_up_down,
+            R.string.dpad_key_ok to R.string.dpad_key_new_ok,
+            R.string.dpad_key_zero_hold to R.string.dpad_key_new_zero_hold,
+            R.string.dpad_key_call to R.string.dpad_key_new_call,
+            R.string.dpad_key_menu to R.string.dpad_key_new_menu,
+            R.string.dpad_key_back to R.string.dpad_key_new_back
         )
     )
 

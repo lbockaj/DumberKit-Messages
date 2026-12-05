@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Szín</string>
+    <string name="dpad_pick_shade">Árnyalat</string>
+    <string name="dpad_jump_to_letter">Ugrás betűre</string>
+    <string name="dpad_touch_input">Érintéses vezérlés engedélyezése</string>
+    <string name="dpad_pinned">Kitűzött</string>
+    <string name="dpad_new_message_hint">Írjon be egy számot vagy nevet (T9)</string>
+</resources>

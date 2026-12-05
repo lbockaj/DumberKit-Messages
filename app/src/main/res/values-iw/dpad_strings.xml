@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">צבע</string>
+    <string name="dpad_pick_shade">גוון</string>
+    <string name="dpad_jump_to_letter">מעבר לאות</string>
+    <string name="dpad_touch_input">אפשר קלט מגע</string>
+    <string name="dpad_pinned">מוצמדות</string>
+    <string name="dpad_new_message_hint">הקלד מספר או שם (T9)</string>
+</resources>

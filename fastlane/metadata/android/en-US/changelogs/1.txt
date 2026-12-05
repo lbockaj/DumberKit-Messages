@@ -1,1 +1,0 @@
-First version, based on Fossify Messages 1.10.1: the conversation list, the conversations, the settings and the About page work with the keypad and the D-pad.

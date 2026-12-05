@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">สี</string>
+    <string name="dpad_pick_shade">เฉดสี</string>
+    <string name="dpad_jump_to_letter">ไปที่ตัวอักษร</string>
+    <string name="dpad_touch_input">อนุญาตการป้อนข้อมูลแบบสัมผัส</string>
+    <string name="dpad_pinned">ปักหมุด</string>
+    <string name="dpad_new_message_hint">พิมพ์หมายเลขหรือชื่อ (T9)</string>
+</resources>

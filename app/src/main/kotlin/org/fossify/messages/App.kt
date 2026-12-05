@@ -44,19 +44,20 @@ import org.fossify.messages.helpers.ignoreTouches
 import org.fossify.messages.helpers.removeModdedAppWarning
 
 // set once: from then on the icon color is the one picked in the settings
-private const val TEAL_ICON_SET = "dumberkit_teal_icon"
+private const val LIME_ICON_SET = "dumberkit_lime_icon"
 
 class App : FossifyApp() {
     override val isAppLockFeatureAvailable = true
 
     override fun onCreate() {
         super.onCreate()
-        useTealIconByDefault()
+        useLimeIconByDefault()
         useSystemThemeByDefault()
         ConversationsPreload.start(this)
-        syncLauncherIconColor()
         watchContacts()
         ensureBackgroundThread {
+            // asks the system about up to 19 launcher entries, not needed for the first screen
+            syncLauncherIconColor()
             rescheduleAllScheduledMessages()
         }
         // Commons calls any build without one of its unused images (removed by the release shrinker) a "fake version"
@@ -238,22 +239,23 @@ class App : FossifyApp() {
     }
 
     /**
-     * Teal is DumberKit Messages' color (launcher icon and the icon color in the settings), not Commons' green. A fresh
-     * install already has the teal launcher entry enabled (see the manifest).
+     * Lime is DumberKit Messages' color (launcher icon and the icon color in the settings), not Commons' green. A fresh
+     * install already has the lime launcher entry enabled (see the manifest); installs from before (teal or amber)
+     * switch once.
      */
-    private fun useTealIconByDefault() {
+    private fun useLimeIconByDefault() {
         // Commons' check for old installs with an orange icon switches the icon to green, never wanted here
         baseConfig.wasOrangeIconChecked = true
 
         val prefs = getSharedPreferences(PREFS_KEY, MODE_PRIVATE)
-        if (prefs.getBoolean(TEAL_ICON_SET, false)) {
+        if (prefs.getBoolean(LIME_ICON_SET, false)) {
             return
         }
 
-        val teal = ContextCompat.getColor(this, org.fossify.commons.R.color.md_teal_700)
-        baseConfig.appIconColor = teal
-        baseConfig.lastIconColor = teal
-        prefs.edit().putBoolean(TEAL_ICON_SET, true).apply()
+        val lime = ContextCompat.getColor(this, org.fossify.commons.R.color.md_lime_700)
+        baseConfig.appIconColor = lime
+        baseConfig.lastIconColor = lime
+        prefs.edit().putBoolean(LIME_ICON_SET, true).apply()
     }
 
     /** The "System" color theme unless one was chosen; Commons only defaults to it on Android 12+. */

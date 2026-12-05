@@ -4,13 +4,15 @@
     android:id="@+id/dpad_add_row"
     style="@style/DpadDetailRow"
     android:minHeight="@dimen/dpad_add_row_height"
-    android:paddingStart="@dimen/activity_margin"
-    android:paddingEnd="@dimen/activity_margin">
+    android:paddingStart="@dimen/dpad_list_row_padding_horizontal"
+    android:paddingEnd="@dimen/dpad_list_row_padding_horizontal">
 
     <ImageView
         android:id="@+id/dpad_add_row_icon"
         style="@style/DpadDetailRowIcon"
-        android:layout_marginEnd="@dimen/activity_margin"
+        android:layout_width="@dimen/dpad_add_row_icon_size"
+        android:layout_height="@dimen/dpad_add_row_icon_size"
+        android:layout_marginEnd="@dimen/medium_margin"
         android:importantForAccessibility="no"
         android:src="@drawable/ic_plus_vector" />
 

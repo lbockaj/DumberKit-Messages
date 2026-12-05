@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Dath</string>
+    <string name="dpad_pick_shade">Scáth</string>
+    <string name="dpad_jump_to_letter">Léim go litir</string>
+    <string name="dpad_touch_input">Ceadaigh ionchur tadhaill</string>
+    <string name="dpad_pinned">Pionnáilte</string>
+    <string name="dpad_new_message_hint">Clóscríobh uimhir nó ainm (T9)</string>
+</resources>

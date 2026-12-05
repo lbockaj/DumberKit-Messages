@@ -43,7 +43,6 @@ import org.fossify.commons.extensions.shareTextIntent
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.usableScreenSize
 import org.fossify.commons.helpers.FontHelper
-import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
@@ -64,18 +63,17 @@ import org.fossify.messages.dialogs.DeleteConfirmationDialog
 import org.fossify.messages.dialogs.MessageDetailsDialog
 import org.fossify.messages.dialogs.SelectTextDialog
 import org.fossify.messages.extensions.config
-import org.fossify.messages.extensions.getContactFromAddress
 import org.fossify.messages.extensions.isImageMimeType
 import org.fossify.messages.extensions.isPlayableAudioMimeType
 import org.fossify.messages.extensions.isVCardMimeType
 import org.fossify.messages.extensions.isVideoMimeType
 import org.fossify.messages.extensions.launchViewIntent
-import org.fossify.messages.extensions.startContactDetailsIntent
 import org.fossify.messages.extensions.subscriptionManagerCompat
 import org.fossify.messages.helpers.EXTRA_VCARD_URI
 import org.fossify.messages.helpers.THREAD_DATE_TIME
 import org.fossify.messages.helpers.applyDpadFocusHighlight
 import org.fossify.messages.helpers.dpadBubbleFocusForeground
+import org.fossify.messages.helpers.dpadPopupMenu
 import org.fossify.messages.helpers.THREAD_RECEIVED_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE
 import org.fossify.messages.helpers.THREAD_SENT_MESSAGE_ERROR
@@ -210,6 +208,14 @@ class ThreadAdapter(
             // no grey highlight of the whole row from Android, only the bubble's frame
             holder.itemView.defaultFocusHighlightEnabled = false
         }
+        if (item is Message) {
+            // keypad phones: holding OK shows the message's actions (instead of the touch multi-select mode), like on
+            // the conversation list; set after bindView(), which puts Commons' own listeners on the row
+            holder.itemView.setOnLongClickListener {
+                showDpadActions(it, item)
+                true
+            }
+        }
         if (!isClickable) {
             val row = holder.itemView
             row.setOnClickListener(null)
@@ -219,6 +225,26 @@ class ThreadAdapter(
             row.isFocusable = false
         }
         bindViewHolder(holder)
+    }
+
+    /**
+     * The actions of Fossify's selection mode as a popup for one message: it becomes the only selected one, so the
+     * actions (and their confirmation dialogs) work on it as before.
+     */
+    private fun showDpadActions(anchor: View, message: Message) {
+        finishActMode()
+        selectedKeys.clear()
+        selectedKeys.add(message.getSelectionKey())
+        activity.dpadPopupMenu(anchor).apply {
+            inflate(getActionMenuId())
+            prepareActionMode(menu)
+            menu.findItem(R.id.cab_select_all)?.isVisible = false
+            setOnMenuItemClickListener { item ->
+                actionItemPressed(item.itemId)
+                true
+            }
+            show()
+        }
     }
 
     override fun getItemId(position: Int): Long {
@@ -395,7 +421,7 @@ class ThreadAdapter(
                 setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
                 beVisibleIf(message.body.isNotEmpty())
                 setOnLongClickListener {
-                    holder.viewLongClicked()
+                    showDpadActions(holder.itemView, message)
                     true
                 }
 
@@ -441,38 +467,14 @@ class ThreadAdapter(
                 applyTo(threadMessageHolder)
             }
 
-            threadMessageSenderPhoto.beVisible()
-            threadMessageSenderPhoto.setOnClickListener {
-                val contact = message.getSender()!!
-                activity.getContactFromAddress(contact.phoneNumbers.first().normalizedNumber) {
-                    if (it != null) {
-                        activity.startContactDetailsIntent(it)
-                    }
-                }
-            }
+            // no sender photo, like the rest of the app (compact, the name is in the top bar)
+            threadMessageSenderPhoto.beGone()
 
             threadMessageBody.apply {
                 background = AppCompatResources.getDrawable(activity, R.drawable.item_received_background)
                 foreground = activity.dpadBubbleFocusForeground(sent = false)
                 setTextColor(textColor)
                 setLinkTextColor(activity.getProperPrimaryColor())
-            }
-
-            if (!activity.isFinishing && !activity.isDestroyed) {
-                val contactLetterIcon = SimpleContactsHelper(activity).getContactLetterIcon(message.senderName)
-                val placeholder = contactLetterIcon.toDrawable(activity.resources)
-
-                val options = RequestOptions()
-                    .diskCacheStrategy(DiskCacheStrategy.RESOURCE)
-                    .error(placeholder)
-                    .centerCrop()
-
-                Glide.with(activity)
-                    .load(message.senderPhotoUri)
-                    .placeholder(placeholder)
-                    .apply(options)
-                    .apply(RequestOptions.circleCropTransform())
-                    .into(threadMessageSenderPhoto)
             }
         }
     }
@@ -561,7 +563,7 @@ class ThreadAdapter(
             }
         }
         imageView.root.setOnLongClickListener {
-            holder.viewLongClicked()
+            showDpadActions(holder.itemView, message)
             true
         }
     }
@@ -574,7 +576,7 @@ class ThreadAdapter(
                     activity.launchViewIntent(attachment.getUri(), attachment.mimetype, attachment.filename)
                 },
                 onSelect = { holder.viewClicked(message) },
-                onLongClick = { holder.viewLongClicked() },
+                onLongClick = { showDpadActions(holder.itemView, message) },
                 isSelecting = { actModeCallback.isSelectable }
             )
         }.root
@@ -597,7 +599,7 @@ class ThreadAdapter(
                         activity.startActivity(intent)
                     }
                 },
-                onLongClick = { holder.viewLongClicked() }
+                onLongClick = { showDpadActions(holder.itemView, message) }
             )
         }.root
 
@@ -619,7 +621,7 @@ class ThreadAdapter(
                         activity.launchViewIntent(uri, mimetype, attachment.filename)
                     }
                 },
-                onLongClick = { holder.viewLongClicked() }
+                onLongClick = { showDpadActions(holder.itemView, message) }
             )
         }.root
 
@@ -664,16 +666,6 @@ class ThreadAdapter(
         ItemThreadSendingBinding.bind(view).threadSending.apply {
             setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize)
             setTextColor(textColor)
-        }
-    }
-
-    override fun onViewRecycled(holder: ViewHolder) {
-        super.onViewRecycled(holder)
-        if (!activity.isDestroyed && !activity.isFinishing) {
-            val binding = (holder as ThreadViewHolder).binding
-            if (binding is ItemMessageBinding) {
-                Glide.with(activity).clear(binding.threadMessageSenderPhoto)
-            }
         }
     }
 

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Color</string>
+    <string name="dpad_pick_shade">To</string>
+    <string name="dpad_jump_to_letter">Ves a la lletra</string>
+    <string name="dpad_touch_input">Permet l’entrada tàctil</string>
+    <string name="dpad_pinned">Fixades</string>
+    <string name="dpad_new_message_hint">Escriu un número o un nom (T9)</string>
+</resources>

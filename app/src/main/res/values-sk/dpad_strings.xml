@@ -28,4 +28,17 @@
     <string name="dpad_key_thread_menu">Zavolať, archivovať, pridať osobu, detaily…</string>
     <string name="dpad_key_thread_back">Späť na konverzácie</string>
     <string name="dpad_key_thread_ok">V poli: nový riadok · na Odoslať: odoslať · na ⋮: menu</string>
+
+    <string name="dpad_pinned">Pripnuté</string>
+    <string name="dpad_new_message_hint">Zadaj číslo alebo meno (T9)</string>
+    <string name="dpad_about_new_message">Nová správa</string>
+    <string name="dpad_key_zero_hold">Podržať 0</string>
+    <string name="dpad_key_new_digits">Písanie čísla; pod ním kontakty, ktorým sedí číslo alebo meno (T9)</string>
+    <string name="dpad_key_new_up_down">Presun medzi číslom a kontaktmi</string>
+    <string name="dpad_key_new_ok">Na čísle: písať na toto číslo · na kontakte: písať kontaktu</string>
+    <string name="dpad_key_new_zero_hold">+ pre medzinárodné čísla</string>
+    <string name="dpad_key_new_back">Zmazať číslicu; podržať: zmazať všetko; pri prázdnom: späť</string>
+    <string name="dpad_key_thread_ok_hold">Na správe: kopírovať, zdieľať, vymazať, preposlať, označiť text, podrobnosti</string>
+    <string name="dpad_key_new_call">Zavolať na napísané číslo alebo označený kontakt</string>
+    <string name="dpad_key_new_menu">Zavolať, pridať napísané číslo do kontaktov</string>
 </resources>

@@ -17,6 +17,7 @@ import org.fossify.messages.databinding.ActivityRecycleBinConversationsBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.conversationsDB
 import org.fossify.messages.extensions.emptyMessagesRecycleBin
+import org.fossify.messages.helpers.dayHeaders
 import org.fossify.messages.helpers.IS_RECYCLE_BIN
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -121,6 +122,7 @@ class RecycleBinConversationsActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
+            binding.conversationsList.addItemDecoration(dayHeaders { (binding.conversationsList.adapter as? RecycleBinConversationsAdapter)?.currentList?.getOrNull(it) })
             if (areSystemAnimationsEnabled) {
                 binding.conversationsList.scheduleLayoutAnimation()
             }

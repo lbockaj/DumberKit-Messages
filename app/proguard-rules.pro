@@ -31,6 +31,10 @@
 
 # Gson
 -keep class org.fossify.commons.models.SimpleContact { *; }
+# contacts cache (helpers/ContactsCache.kt): the element type of SimpleContact's phone number list, else Gson reads the
+# numbers back as plain maps
+-keepattributes Signature
+-keep class org.fossify.commons.models.PhoneNumber { *; }
 -keep class org.fossify.messages.models.Attachment { *; }
 -keep class org.fossify.messages.models.MessageAttachment { *; }
 

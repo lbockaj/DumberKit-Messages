@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">颜色</string>
+    <string name="dpad_pick_shade">深浅</string>
+    <string name="dpad_jump_to_letter">跳转到字母</string>
+    <string name="dpad_touch_input">允许触摸输入</string>
+    <string name="dpad_pinned">已置顶</string>
+    <string name="dpad_new_message_hint">输入号码或姓名 (T9)</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Krāsa</string>
+    <string name="dpad_pick_shade">Tonis</string>
+    <string name="dpad_jump_to_letter">Pāriet uz burtu</string>
+    <string name="dpad_touch_input">Atļaut skārienievadi</string>
+    <string name="dpad_pinned">Piespraustās</string>
+    <string name="dpad_new_message_hint">Ievadiet numuru vai vārdu (T9)</string>
+</resources>

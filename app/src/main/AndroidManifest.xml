@@ -33,9 +33,9 @@
         android:name=".App"
         android:allowBackup="true"
         android:appCategory="productivity"
-        android:icon="@mipmap/ic_launcher_teal"
+        android:icon="@mipmap/ic_launcher_lime"
         android:label="@string/app_launcher_name"
-        android:roundIcon="@mipmap/ic_launcher_teal"
+        android:roundIcon="@mipmap/ic_launcher_amber"
         android:theme="@style/AppTheme">
 
         <activity
@@ -377,7 +377,7 @@
 
         <activity-alias
             android:name="com.dumberkit.messages.activities.SplashActivity.Teal"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_teal"
             android:roundIcon="@mipmap/ic_launcher_teal"
@@ -419,7 +419,7 @@
 
         <activity-alias
             android:name="com.dumberkit.messages.activities.SplashActivity.Lime"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_lime"
             android:roundIcon="@mipmap/ic_launcher_lime"

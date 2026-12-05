@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Väri</string>
+    <string name="dpad_pick_shade">Sävy</string>
+    <string name="dpad_jump_to_letter">Siirry kirjaimeen</string>
+    <string name="dpad_touch_input">Salli kosketusohjaus</string>
+    <string name="dpad_pinned">Kiinnitetyt</string>
+    <string name="dpad_new_message_hint">Kirjoita numero tai nimi (T9)</string>
+</resources>

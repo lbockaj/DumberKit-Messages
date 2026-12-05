@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Цвет</string>
+    <string name="dpad_pick_shade">Оттенок</string>
+    <string name="dpad_jump_to_letter">Перейти к букве</string>
+    <string name="dpad_touch_input">Разрешить сенсорное управление</string>
+    <string name="dpad_pinned">Закреплённые</string>
+    <string name="dpad_new_message_hint">Введите номер или имя (T9)</string>
+</resources>

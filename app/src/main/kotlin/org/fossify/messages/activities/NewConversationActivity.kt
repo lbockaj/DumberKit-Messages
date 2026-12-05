@@ -1,45 +1,39 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.view.WindowManager
-import android.widget.Toast
+import android.os.Handler
+import android.os.Looper
+import android.text.SpannableStringBuilder
+import android.text.style.ForegroundColorSpan
+import android.view.KeyEvent
 import com.google.gson.Gson
-import com.reddit.indicatorfastscroll.FastScrollItemIndicator
 import org.fossify.commons.extensions.applyColorFilter
-import org.fossify.commons.extensions.areSystemAnimationsEnabled
-import org.fossify.commons.extensions.beGone
-import org.fossify.commons.extensions.beVisible
 import org.fossify.commons.extensions.beVisibleIf
-import org.fossify.commons.extensions.getColorStateList
-import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
 import org.fossify.commons.extensions.hasPermission
-import org.fossify.commons.extensions.hideKeyboard
+import org.fossify.commons.extensions.launchActivityIntent
 import org.fossify.commons.extensions.maybeShowNumberPickerDialog
-import org.fossify.commons.extensions.normalizeString
-import org.fossify.commons.extensions.onTextChangeListener
-import org.fossify.commons.extensions.toast
-import org.fossify.commons.extensions.underlineText
 import org.fossify.commons.extensions.updateTextColors
-import org.fossify.commons.extensions.value
 import org.fossify.commons.extensions.viewBinding
+import org.fossify.commons.helpers.KEY_PHONE
 import org.fossify.commons.helpers.MyContactsContentProvider
-import org.fossify.commons.helpers.NavigationIcon
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.models.SimpleContact
 import org.fossify.messages.R
-import org.fossify.messages.helpers.DPAD_START_NUMBER
 import org.fossify.messages.adapters.ContactsAdapter
 import org.fossify.messages.databinding.ActivityNewConversationBinding
-import org.fossify.messages.databinding.ItemSuggestedContactBinding
-import org.fossify.messages.extensions.getSuggestedContacts
+import org.fossify.messages.extensions.dialNumber
 import org.fossify.messages.extensions.getThreadId
+import org.fossify.messages.helpers.ContactsCache
+import org.fossify.messages.helpers.DPAD_START_NUMBER
 import org.fossify.messages.helpers.SmsIntentParser
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URI
 import org.fossify.messages.helpers.THREAD_ATTACHMENT_URIS
@@ -47,100 +41,80 @@ import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_NUMBER
 import org.fossify.messages.helpers.THREAD_TEXT
 import org.fossify.messages.helpers.THREAD_TITLE
-import org.fossify.messages.messaging.isShortCodeWithLetters
+import org.fossify.messages.helpers.dpadPopupMenu
+import org.fossify.messages.helpers.focusItem
+import org.fossify.messages.helpers.letterHeaders
+import org.fossify.messages.helpers.matchesT9
+import org.fossify.messages.helpers.matchingDigits
 import java.net.URLDecoder
-import java.util.Locale
+
+/**
+ * A new message with the phone's keypad, like the dialer of DumberKit Phone: the digits type the number (no keyboard),
+ * the contacts below are all of them split by letters, or the ones whose number or T9 name matches the typed digits.
+ * OK on the number writes to it, OK on a contact writes to the contact, Back deletes, hold Back clears, hold 0 types +,
+ * the green key calls, Menu: call, add the typed number to the contacts.
+ */
+private const val CURSOR = "|"
+private const val CURSOR_BLINK_MS = 530L
+private const val MENU_CALL = 1
+private const val MENU_ADD_TO_CONTACTS = 2
 
 class NewConversationActivity : SimpleActivity() {
-    private var allContacts = ArrayList<SimpleContact>()
-    private var privateContacts = ArrayList<SimpleContact>()
-
     private val binding by viewBinding(ActivityNewConversationBinding::inflate)
+
+    private var number = ""
+    private var allContacts = ArrayList<SimpleContact>()
+    // until the contacts come (the saved ones or the fresh ones) an empty list isn't "no contacts"
+    private var contactsLoaded = false
+    private var freshContactsLoaded = false
+    private var backLongPressed = false
+    private val cursorHandler = Handler(Looper.getMainLooper())
+    private var cursorShown = true
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(binding.root)
         title = getString(R.string.new_conversation)
-        updateTextColors(binding.newConversationHolder)
+        setupEdgeToEdge(padTopSystem = listOf(binding.newConversationHolder), padBottomImeAndSystem = listOf(binding.contactsList))
 
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.contactsList))
-        setupMaterialScrollListener(
-            scrollingView = binding.contactsList,
-            topAppBar = binding.newConversationAppbar
-        )
+        if (isThirdPartyIntent()) {
+            return
+        }
 
-        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
-        binding.newConversationAddress.requestFocus()
+        // a digit pressed on the conversation list starts the number
+        number = intent.getStringExtra(DPAD_START_NUMBER).orEmpty()
+        intent.removeExtra(DPAD_START_NUMBER)
 
-        // READ_CONTACTS permission is not mandatory, but without it we won't be able to show any suggestions during typing
+        // the typed number holds the focus, ↓ moves into the contacts
+        binding.newConversationAddress.requestFocusFromTouch()
+        // the cursor shows only while the keys type into the number
+        binding.newConversationAddress.setOnFocusChangeListener { _, _ -> showNumber() }
+        binding.contactsList.addItemDecoration(letterHeaders { position ->
+            // split by letters only while nothing is typed, the matches aren't in alphabetical order
+            if (number.isEmpty()) (binding.contactsList.adapter as? ContactsAdapter)?.contacts?.getOrNull(position) else null
+        })
+        numberChanged()
+
+        // READ_CONTACTS isn't mandatory, without it only typed numbers work
         handlePermission(PERMISSION_READ_CONTACTS) {
-            initContacts()
+            fetchContacts()
         }
     }
 
     override fun onResume() {
         super.onResume()
-        setupTopAppBar(binding.newConversationAppbar, NavigationIcon.Arrow)
-        binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
-        binding.noContactsPlaceholder2.underlineText()
-        binding.suggestionsLabel.setTextColor(getProperPrimaryColor())
+        val textColor = getProperTextColor()
+        binding.newConversationHolder.setBackgroundColor(getProperBackgroundColor())
+        updateTextColors(binding.newConversationHolder)
+        binding.newConversationDivider.setBackgroundColor(textColor)
+        binding.newConversationIcon.applyColorFilter(getProperPrimaryColor())
+        restartCursorBlink()
+        window.statusBarColor = getProperBackgroundColor()
     }
 
-    private fun initContacts() {
-        if (isThirdPartyIntent()) {
-            return
-        }
-
-        fetchContacts()
-        binding.newConversationAddress.onTextChangeListener { searchString ->
-            val filteredContacts = ArrayList<SimpleContact>()
-            allContacts.forEach { contact ->
-                if (contact.phoneNumbers.any { it.normalizedNumber.contains(searchString, true) } ||
-                    contact.name.contains(searchString, true) ||
-                    contact.name.contains(searchString.normalizeString(), true) ||
-                    contact.name.normalizeString().contains(searchString, true)) {
-                    filteredContacts.add(contact)
-                }
-            }
-
-            filteredContacts.sortWith(compareBy { !it.name.startsWith(searchString, true) })
-            setupAdapter(filteredContacts)
-
-            binding.newConversationConfirm.beVisibleIf(searchString.length > 2)
-        }
-
-        // a digit pressed on the conversation list starts the number
-        intent.getStringExtra(DPAD_START_NUMBER)?.let { number ->
-            intent.removeExtra(DPAD_START_NUMBER)
-            binding.newConversationAddress.setText(number)
-            binding.newConversationAddress.setSelection(number.length)
-        }
-
-        binding.newConversationConfirm.applyColorFilter(getProperTextColor())
-        binding.newConversationConfirm.setOnClickListener {
-            val number = binding.newConversationAddress.value
-            if (isShortCodeWithLetters(number)) {
-                binding.newConversationAddress.setText("")
-                toast(R.string.invalid_short_code, length = Toast.LENGTH_LONG)
-                return@setOnClickListener
-            }
-            launchThreadActivity(number, number)
-        }
-
-        binding.noContactsPlaceholder2.setOnClickListener {
-            handlePermission(PERMISSION_READ_CONTACTS) {
-                if (it) {
-                    fetchContacts()
-                }
-            }
-        }
-
-        val properPrimaryColor = getProperPrimaryColor()
-        binding.contactsLetterFastscroller.textColor = getProperTextColor().getColorStateList()
-        binding.contactsLetterFastscroller.pressedTextColor = properPrimaryColor
-        binding.contactsLetterFastscrollerThumb.setupWithFastScroller(binding.contactsLetterFastscroller)
-        binding.contactsLetterFastscrollerThumb.textColor = properPrimaryColor.getContrastColor()
-        binding.contactsLetterFastscrollerThumb.thumbColor = properPrimaryColor.getColorStateList()
+    override fun onPause() {
+        super.onPause()
+        cursorHandler.removeCallbacksAndMessages(null)
     }
 
     private fun isThirdPartyIntent(): Boolean {
@@ -153,128 +127,322 @@ class NewConversationActivity : SimpleActivity() {
                 name = "",
                 body = body
             )
-            finish()
             return true
         }
         return false
     }
 
-    private fun fetchContacts() {
-        fillSuggestedContacts {
-            SimpleContactsHelper(this).getAvailableContacts(false) {
-                allContacts = it
+    // ---- keys ----
 
-                if (privateContacts.isNotEmpty()) {
-                    allContacts.addAll(privateContacts)
-                    allContacts.sort()
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val char = numberChar(keyCode)
+        if (char != null) {
+            if (event.repeatCount == 0) {
+                event.startTracking()
+                setNumber(number + char)
+            }
+            return true
+        }
+
+        when (keyCode) {
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DEL -> {
+                if (event.repeatCount == 0) {
+                    backLongPressed = false
+                    event.startTracking()
                 }
+                return true
+            }
 
-                runOnUiThread {
-                    setupAdapter(allContacts)
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                // OK on a contact is its click, on the number it writes to the number
+                if (binding.newConversationAddress.isFocused) {
+                    if (event.repeatCount == 0) {
+                        writeToTypedNumber()
+                    }
+                    return true
                 }
             }
+
+            KeyEvent.KEYCODE_DPAD_DOWN -> {
+                if (binding.newConversationAddress.isFocused) {
+                    binding.contactsList.focusItem(0)
+                    return true
+                }
+            }
+
+            KeyEvent.KEYCODE_DPAD_UP -> {
+                val list = binding.contactsList
+                val row = currentFocus?.let { list.findContainingItemView(it) }
+                if (row != null && list.getChildAdapterPosition(row) == 0) {
+                    binding.newConversationAddress.requestFocus()
+                    return true
+                }
+            }
+
+            KeyEvent.KEYCODE_CALL -> {
+                if (event.repeatCount == 0) {
+                    pickedNumber()?.let { dialNumber(it) }
+                }
+                return true
+            }
+
+            KeyEvent.KEYCODE_MENU -> return true
         }
+
+        return super.onKeyDown(keyCode, event)
     }
 
-    private fun setupAdapter(contacts: ArrayList<SimpleContact>) {
-        val hasContacts = contacts.isNotEmpty()
-        binding.contactsList.beVisibleIf(hasContacts)
-        binding.noContactsPlaceholder.beVisibleIf(!hasContacts)
-        binding.noContactsPlaceholder2.beVisibleIf(
-            !hasContacts && !hasPermission(
-                PERMISSION_READ_CONTACTS
-            )
-        )
-
-        if (!hasContacts) {
-            val placeholderText = if (hasPermission(PERMISSION_READ_CONTACTS)) {
-                org.fossify.commons.R.string.no_contacts_found
-            } else {
-                org.fossify.commons.R.string.no_access_to_contacts
+    override fun onKeyLongPress(keyCode: Int, event: KeyEvent): Boolean {
+        when (keyCode) {
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DEL -> {
+                backLongPressed = true
+                setNumber("")
+                return true
             }
 
-            binding.noContactsPlaceholder.text = getString(placeholderText)
-        }
-
-        val currAdapter = binding.contactsList.adapter
-        if (currAdapter == null) {
-            ContactsAdapter(this, contacts, binding.contactsList) {
-                hideKeyboard()
-                val contact = it as SimpleContact
-                maybeShowNumberPickerDialog(contact.phoneNumbers) { number ->
-                    launchThreadActivity(number.normalizedNumber, contact.name)
+            // hold 0: + for international numbers, instead of the 0 typed on the press
+            KeyEvent.KEYCODE_0 -> {
+                if (number.endsWith("0")) {
+                    setNumber(number.dropLast(1) + "+")
                 }
-            }.apply {
-                binding.contactsList.adapter = this
+                return true
             }
-
-            if (areSystemAnimationsEnabled) {
-                binding.contactsList.scheduleLayoutAnimation()
-            }
-        } else {
-            (currAdapter as ContactsAdapter).updateContacts(contacts)
         }
-
-        setupLetterFastscroller(contacts)
+        return super.onKeyLongPress(keyCode, event)
     }
 
-    private fun fillSuggestedContacts(callback: () -> Unit) {
-        val privateCursor = getMyContactsCursor(false, true)
-        ensureBackgroundThread {
-            privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
-            val suggestions = getSuggestedContacts(privateContacts)
-            runOnUiThread {
-                binding.suggestionsHolder.removeAllViews()
-                if (suggestions.isEmpty()) {
-                    binding.suggestionsLabel.beGone()
-                    binding.suggestionsScrollview.beGone()
-                } else {
-                    binding.suggestionsLabel.beVisible()
-                    binding.suggestionsScrollview.beVisible()
-                    suggestions.forEach {
-                        val contact = it
-                        ItemSuggestedContactBinding.inflate(layoutInflater).apply {
-                            suggestedContactName.text = contact.name
-                            suggestedContactName.setTextColor(getProperTextColor())
+    override fun onKeyUp(keyCode: Int, event: KeyEvent): Boolean {
+        if (numberChar(keyCode) != null) {
+            return true
+        }
 
-                            if (!isDestroyed) {
-                                SimpleContactsHelper(this@NewConversationActivity).loadContactImage(
-                                    contact.photoUri,
-                                    suggestedContactImage,
-                                    contact.name
-                                )
-                                binding.suggestionsHolder.addView(root)
-                                root.setOnClickListener {
-                                    launchThreadActivity(
-                                        contact.phoneNumbers.first().normalizedNumber,
-                                        contact.name
-                                    )
-                                }
-                            }
-                        }
+        when (keyCode) {
+            KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DEL -> {
+                if (event.isTracking && !event.isCanceled && !backLongPressed) {
+                    if (number.isEmpty()) {
+                        finish()
+                    } else {
+                        setNumber(number.dropLast(1))
                     }
                 }
-                callback()
+                return true
+            }
+
+            // opened on key up: a popup opened on key down gets the key up and stops reacting to keys
+            KeyEvent.KEYCODE_MENU -> {
+                if (!event.isCanceled) {
+                    showMenu()
+                }
+                return true
+            }
+        }
+        return super.onKeyUp(keyCode, event)
+    }
+
+    private fun numberChar(keyCode: Int): Char? = when (keyCode) {
+        in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> '0' + (keyCode - KeyEvent.KEYCODE_0)
+        KeyEvent.KEYCODE_STAR -> '*'
+        KeyEvent.KEYCODE_POUND -> '#'
+        KeyEvent.KEYCODE_PLUS -> '+'
+        else -> null
+    }
+
+    private fun setNumber(newNumber: String) {
+        number = newNumber
+        numberChanged()
+    }
+
+    // ---- menu ----
+
+    private fun showMenu() {
+        val picked = pickedNumber() ?: return
+        val canAddContact = !isContactPicked() && exactContact() == null
+        dpadPopupMenu(binding.newConversationAddress).apply {
+            menu.add(0, MENU_CALL, 0, org.fossify.commons.R.string.dial_number)
+            if (canAddContact) {
+                menu.add(0, MENU_ADD_TO_CONTACTS, 1, org.fossify.commons.R.string.add_number_to_contact)
+            }
+            setOnMenuItemClickListener { item ->
+                when (item.itemId) {
+                    MENU_CALL -> dialNumber(picked)
+                    MENU_ADD_TO_CONTACTS -> Intent().apply {
+                        action = Intent.ACTION_INSERT_OR_EDIT
+                        type = "vnd.android.cursor.item/contact"
+                        putExtra(KEY_PHONE, picked)
+                        launchActivityIntent(this)
+                    }
+                }
+                true
+            }
+            show()
+        }
+    }
+
+    private fun isContactPicked() = currentFocus?.let { binding.contactsList.findContainingItemView(it) } != null
+
+    /** The number the green key and the menu act on: of the picked contact (the one the digits matched), else the typed one. */
+    private fun pickedNumber(): String? {
+        val list = binding.contactsList
+        val row = currentFocus?.let { list.findContainingItemView(it) }
+        if (row != null) {
+            val contact = (list.adapter as? ContactsAdapter)?.contacts?.getOrNull(list.getChildAdapterPosition(row)) ?: return null
+            val digits = number.filter { it.isDigit() }
+            val phoneNumber = contact.phoneNumbers.firstOrNull { it.normalizedNumber.matchingDigits(digits) != null }
+                ?: contact.phoneNumbers.firstOrNull()
+            return phoneNumber?.normalizedNumber
+        }
+
+        return number.filterNot { it.isWhitespace() }.ifEmpty { null }
+    }
+
+    // ---- the number ----
+
+    /**
+     * The number with a blinking cursor after it, so it's clear the keys type into it; while a contact below is picked
+     * the cursor is hidden. The hidden cursor stays as an invisible character, so the number doesn't move.
+     */
+    private fun showNumber() {
+        val cursorColor = if (!isContactPicked() && cursorShown) getProperPrimaryColor() else Color.TRANSPARENT
+        binding.newConversationAddress.text = SpannableStringBuilder(number).append(CURSOR, ForegroundColorSpan(cursorColor), 0)
+    }
+
+    /** Typing keeps the cursor on, it starts blinking again after a pause. */
+    private fun restartCursorBlink() {
+        cursorHandler.removeCallbacksAndMessages(null)
+        cursorShown = true
+        showNumber()
+        cursorHandler.postDelayed(blinkCursor, CURSOR_BLINK_MS)
+    }
+
+    private val blinkCursor = object : Runnable {
+        override fun run() {
+            cursorShown = !cursorShown
+            showNumber()
+            cursorHandler.postDelayed(this, CURSOR_BLINK_MS)
+        }
+    }
+
+    /** The contact the typed number belongs to (the end of one of its numbers), for its name under the number. */
+    private fun exactContact(): SimpleContact? {
+        // the local format without its leading 0 (0911… = +421911…)
+        val typed = number.filter { it.isDigit() }.trimStart('0')
+        if (typed.length < 3) {
+            return null
+        }
+
+        return allContacts.firstOrNull { contact ->
+            contact.phoneNumbers.any {
+                val numberDigits = it.normalizedNumber.filter { c -> c.isDigit() }
+                numberDigits.endsWith(typed) && numberDigits.length - typed.length <= 4
             }
         }
     }
 
-    private fun setupLetterFastscroller(contacts: ArrayList<SimpleContact>) {
-        binding.contactsLetterFastscroller.setupWithRecyclerView(binding.contactsList, { position ->
-            try {
-                val name = contacts[position].name
-                val character = if (name.isNotEmpty()) name.substring(0, 1) else ""
-                FastScrollItemIndicator.Text(
-                    character.uppercase(Locale.getDefault()).normalizeString()
-                )
-            } catch (e: Exception) {
-                FastScrollItemIndicator.Text("")
+    private fun numberChanged() {
+        restartCursorBlink()
+        // typing goes on in the number even when a contact below was picked
+        if (!binding.newConversationAddress.isFocused) {
+            binding.newConversationAddress.requestFocus()
+        }
+
+        // the contact of the typed number under it, the hint while nothing is typed
+        val exact = exactContact()
+        binding.newConversationName.apply {
+            text = when {
+                number.isEmpty() -> getString(R.string.dpad_new_message_hint)
+                else -> exact?.name.orEmpty()
             }
-        })
+            alpha = if (number.isEmpty()) 0.6f else 1f
+            beVisibleIf(number.isEmpty() || exact != null)
+        }
+
+        val digits = number.filter { it.isDigit() }
+        val shown = if (number.isEmpty()) {
+            allContacts
+        } else if (digits.isEmpty()) {
+            arrayListOf()
+        } else {
+            // names first (a word starts with the T9 letters), then the contacts whose number contains the digits
+            allContacts.filter { contact ->
+                contact.name.matchesT9(digits) || contact.phoneNumbers.any { it.normalizedNumber.matchingDigits(digits) != null }
+            }.sortedBy { !it.name.matchesT9(digits) }.toCollection(ArrayList())
+        }
+        showContacts(shown)
+    }
+
+    // ---- contacts ----
+
+    private fun fetchContacts() {
+        // the contacts of the last time right away, the fresh ones replace them a moment later
+        ensureBackgroundThread {
+            val cached = ContactsCache.load(this) ?: return@ensureBackgroundThread
+            runOnUiThread {
+                if (!freshContactsLoaded && !isDestroyed) {
+                    allContacts = cached
+                    contactsLoaded = true
+                    numberChanged()
+                }
+            }
+        }
+
+        val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        SimpleContactsHelper(this).getAvailableContacts(false) { contacts ->
+            ensureBackgroundThread {
+                val privateContacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+                if (privateContacts.isNotEmpty()) {
+                    contacts.addAll(privateContacts)
+                    contacts.sort()
+                }
+
+                ContactsCache.save(this, contacts)
+                runOnUiThread {
+                    allContacts = contacts
+                    contactsLoaded = true
+                    freshContactsLoaded = true
+                    numberChanged()
+                }
+            }
+        }
+    }
+
+    private fun showContacts(contacts: ArrayList<SimpleContact>) {
+        binding.contactsList.beVisibleIf(contacts.isNotEmpty())
+        // a placeholder only for an empty contact list, not for a number nobody has
+        val placeholder = when {
+            number.isNotEmpty() -> null
+            !hasPermission(PERMISSION_READ_CONTACTS) -> org.fossify.commons.R.string.no_access_to_contacts
+            !contactsLoaded -> null
+            contacts.isEmpty() -> org.fossify.commons.R.string.no_contacts_found
+            else -> null
+        }
+        binding.noContactsPlaceholder.beVisibleIf(placeholder != null)
+        placeholder?.let { binding.noContactsPlaceholder.setText(it) }
+
+        val adapter = binding.contactsList.adapter as? ContactsAdapter
+        if (adapter == null) {
+            binding.contactsList.adapter = ContactsAdapter(this, contacts, binding.contactsList) {
+                val contact = it as SimpleContact
+                maybeShowNumberPickerDialog(contact.phoneNumbers) { phoneNumber ->
+                    launchThreadActivity(phoneNumber.normalizedNumber, contact.name)
+                }
+            }.apply { updateContacts(contacts, number) }
+        } else {
+            adapter.updateContacts(contacts, number)
+        }
+    }
+
+    // ---- writing ----
+
+    private fun writeToTypedNumber() {
+        val typed = number.filterNot { it.isWhitespace() }
+        if (typed.isEmpty()) {
+            return
+        }
+
+        launchThreadActivity(typed, exactContact()?.name ?: typed)
     }
 
     private fun launchThreadActivity(phoneNumber: String, name: String, body: String = "") {
-        hideKeyboard()
         val numbers = phoneNumber.split(";").toSet()
         val number = if (numbers.size == 1) phoneNumber else Gson().toJson(numbers)
         Intent(this, ThreadActivity::class.java).apply {
@@ -296,5 +464,7 @@ class NewConversationActivity : SimpleActivity() {
 
             startActivity(this)
         }
+        // Back in the conversation returns to the conversation list, not to the typed number
+        finish()
     }
 }

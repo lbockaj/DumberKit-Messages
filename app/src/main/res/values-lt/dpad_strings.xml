@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dpad_pick_color">Spalva</string>
+    <string name="dpad_pick_shade">Atspalvis</string>
+    <string name="dpad_jump_to_letter">Pereiti prie raidės</string>
+    <string name="dpad_touch_input">Leisti valdyti lietimu</string>
+    <string name="dpad_pinned">Prisegti</string>
+    <string name="dpad_new_message_hint">Įveskite numerį arba vardą (T9)</string>
+</resources>

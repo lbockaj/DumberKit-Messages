@@ -1,0 +1,1 @@
+First release: conversations split by days, compact rows without photos, keypad control on every screen, a new message typed like dialing (numbers or T9 names), message actions on a held OK, and a lime speech-bubble icon in the DumberKit style.
