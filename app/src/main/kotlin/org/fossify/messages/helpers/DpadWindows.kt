@@ -1,5 +1,11 @@
 package org.fossify.messages.helpers
 
+import android.content.res.ColorStateList
+import android.graphics.Color
+import com.google.android.material.button.MaterialButton
+import org.fossify.commons.extensions.adjustAlpha
+import org.fossify.commons.extensions.getProperPrimaryColor
+import org.fossify.commons.extensions.getProperTextColor
 import android.view.View
 import android.view.ViewGroup
 import android.widget.AbsListView
@@ -32,6 +38,16 @@ fun prepareWindowForKeys(root: View) {
 
         // radio buttons and checkboxes are buttons too, the dialog's own buttons are not rows
         val isDialogButton = view is Button && view !is CompoundButton
+        // the focused dialog button: frame in the app's primary color (the dialog theme's one was too pale to see) and
+        // the text color, its label in the primary color was hard to read on the tinted background
+        if (isDialogButton && view is MaterialButton && view.getTag(R.id.dpad_focus_prepared) == null) {
+            view.setTag(R.id.dpad_focus_prepared, true)
+            val focusedState = arrayOf(intArrayOf(android.R.attr.state_focused), intArrayOf())
+            val primary = view.context.getProperPrimaryColor()
+            view.setTextColor(ColorStateList(focusedState, intArrayOf(view.context.getProperTextColor(), view.currentTextColor)))
+            view.strokeColor = ColorStateList(focusedState, intArrayOf(primary, Color.TRANSPARENT))
+            view.backgroundTintList = ColorStateList(focusedState, intArrayOf(primary.adjustAlpha(0.3f), Color.TRANSPARENT))
+        }
         if (view.isClickable && !isDialogButton && view !is EditText && view.getTag(R.id.dpad_focus_prepared) == null) {
             rows.add(view)
         }
